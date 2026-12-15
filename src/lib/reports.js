@@ -14,7 +14,7 @@ export function removeReport(id) {
 export async function loadGeography(signal) {
   const embedded = document.getElementById('embedded-geography')
   if (embedded) return JSON.parse(embedded.textContent)
-  const response = await fetch('/assets/world.geojson', { signal })
+  const response = await fetch(`${import.meta.env.BASE_URL}assets/world.geojson`, { signal })
   if (!response.ok) throw new Error('Locations could not load. Please try again.')
   return response.json()
 }

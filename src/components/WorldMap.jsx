@@ -26,7 +26,7 @@ export function WorldMap({ layer, country, source, coverageFilter, geography, on
           const embedded = document.getElementById('embedded-geography')
           if (embedded) data = JSON.parse(embedded.textContent)
           else {
-            const response = await fetch('/assets/world.geojson', { signal: abort.signal })
+            const response = await fetch(`${import.meta.env.BASE_URL}assets/world.geojson`, { signal: abort.signal })
             if (!response.ok) throw new Error('Map geography could not be loaded.')
             data = await response.json()
           }
