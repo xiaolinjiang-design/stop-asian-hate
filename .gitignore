@@ -1,0 +1,10 @@
+node_modules/
+dist/
+work/
+.openai/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.local
+standalone.html
