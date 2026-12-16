@@ -53,8 +53,8 @@ export function ScrollHero() {
       const reveal = reduced ? 1 : smooth(clamp((progress - .4) / .6))
       const { logoBox, baseY } = target
       if (!reduced && logoBox) {
-        const logoWidth = innerWidth <= 700 ? 88 : Math.min(132, innerHeight * .15)
-        const logoTop = Math.max(28, Math.min(60, innerHeight * .065))
+        const logoWidth = Math.min(innerWidth * (innerWidth <= 700 ? .72 : .48), innerHeight * (innerHeight < 600 ? .5 : .64), 640)
+        const logoTop = innerHeight * .44 - logoWidth * (59.42 / 90.93) / 2
         intro.style.transform = `translate3d(0,${baseY + 20 * (1 - progress)}px,0)`
         root.style.setProperty('--opening-logo-x', `${((innerWidth - logoWidth) / 2 - logoBox.left) * (1 - progress)}px`)
         root.style.setProperty('--opening-logo-y', `${(logoTop - logoBox.top) * (1 - progress)}px`)
@@ -99,7 +99,7 @@ export function ScrollHero() {
   return <section style={{ height: reduced ? 'auto' : `${visibleMemorials.length * 75 + 160}svh` }} className={`memorial-hero${reduced ? ' memorial-reduced' : ''}`} ref={section} aria-label="In remembrance">
     <div className="memorial-stage">
       <div className="memorial-introduction" ref={introduction} aria-hidden={!reduced && !introduced}><h1>ASIAN LIVES MATTER.</h1><p>We remember Asian lives lost in the United States. Their deaths have brought grief far beyond it, touching a familiar fear for many Asians living abroad: being targeted because of who we are.</p><p>Our experiences differ, but many of us recognise the pain of facing racism and having it dismissed.</p><p>This project honours their lives and asks people to take anti-Asian racism seriously.</p></div>
-      <div className="opening-poster-copy" ref={poster} aria-hidden={reduced || introduced}><div className="opening-poster-headline" role="heading" aria-level="1">ASIAN LIVES MATTER.</div><p>Anti-Asian racism is too often dismissed, excused or left unheard. No one should have to accept it as part of everyday life.</p><p className="opening-poster-purpose">Our experiences deserve attention. Our safety deserves action.</p></div>
+      <div className="opening-poster-copy" ref={poster} aria-hidden={reduced || introduced}><h1 className="sr-only">Stop Asian Hate</h1><p>Anti-Asian racism is too often dismissed, excused or left unheard. No one should have to accept it as part of everyday life.</p></div>
       <div className="opening-figures" aria-hidden="true">{Array.from({ length: 40 }, (_, index) => <span key={index} />)}</div>
       <div className="memorial-gallery" aria-label="Selected lives, most recent first" aria-hidden={!reduced && !introduced} inert={!reduced && !introduced ? true : undefined}>
         {visibleMemorials.map((person, index) => <article id={`remember-${index}`} key={person.id} className={`memorial-person${index === active ? ' is-current' : ''}`} style={{ '--offset': index - active }} aria-hidden={!reduced && index !== active} inert={!reduced && index !== active ? true : undefined}>

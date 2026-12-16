@@ -148,3 +148,12 @@
 .memorial-hero .opening-scroll-hint{opacity:var(--opening-pattern-opacity,1)}
 
 .memorial-footnote{opacity:calc(var(--portraits-reveal,0) * var(--hero-exit-opacity,1))}
+
+/* Opening poster: large central identity with a short caption above the figures. */
+.memorial-hero{--opening-figures-height:clamp(64px,11svh,115px)}
+.opening-poster-copy{top:auto;bottom:calc(var(--opening-figures-height) + 72px);margin-top:0;width:min(740px,calc(100% - 48px));margin-left:calc(min(740px,100vw - 48px) / -2)}
+.opening-poster-copy p{margin:0 auto;max-width:740px;font-size:16px;line-height:1.6}
+.opening-figures{height:var(--opening-figures-height)}
+.memorial-hero .opening-scroll-hint{bottom:calc(var(--opening-figures-height) + 26px)}
+@media(max-width:700px){.opening-poster-copy{width:calc(100% - 40px);margin-left:calc((100vw - 40px) / -2);bottom:calc(var(--opening-figures-height) + 70px)}.opening-poster-copy p{font-size:13px;line-height:1.55}}
+@media(max-height:600px){.opening-poster-copy{bottom:calc(var(--opening-figures-height) + 54px)}.opening-poster-copy p{font-size:12px;line-height:1.45}.memorial-hero .opening-scroll-hint{bottom:calc(var(--opening-figures-height) + 18px);font-size:10px}}

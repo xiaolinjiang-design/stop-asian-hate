@@ -12,7 +12,7 @@ let html = await read('index.html')
 let fonts = await read('assets/fonts.css')
 for (const match of fonts.matchAll(/url\(\.\/([^)]*)\)/g)) fonts = fonts.replace(match[0], `url(${await dataURL(`assets/${match[1]}`, match[1].endsWith('.woff2') ? 'font/woff2' : 'font/ttf')})`)
 html = html.replace('<link rel="stylesheet" href="/assets/fonts.css"/>', () => `<style>${fonts}</style>`)
-html = html.replace('href="/assets/favicon.svg"', `href="${await dataURL('assets/favicon.svg', 'image/svg+xml')}"`)
+html = html.replace('href="/assets/favicon.png"', `href="${await dataURL('assets/favicon.png', 'image/png')}"`)
 
 const styles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g)]
 for (const match of styles) {
@@ -30,6 +30,7 @@ const embedded = `<script type="application/json" id="embedded-assets">${JSON.st
 html = html.replace('</head>', () => `${embedded}</head>`)
 
 for (const match of [...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g)]) {
+  if (/^(?:https?:)?\/\//.test(match[1])) continue
   let script = await read(match[1].replace(/^\//, ''))
   script = script.replaceAll('/assets/LIEFLAT-LICENSE.txt', 'https://github.com/larashero3-dotcom/lieflat-charts/blob/main/LICENSE').replaceAll('/assets/ECHARTS-LICENSE.txt', 'https://github.com/apache/echarts/blob/master/LICENSE')
   html = html.replace(match[0], () => `<script type="module">${safeScript(script)}</script>`)

@@ -23,7 +23,7 @@ export function posterArtwork(text, hashtags, location, { design = 'testimony', 
     return lines
   }
   const words = (values, x, y, size, leading, fill = ink, weight = 400) => values.map((line, i) => `<text x="${x}" y="${y+i*leading}" font-size="${size}" fill="${fill}" font-weight="${weight}">${escape(line)}</text>`).join('')
-  const brand = (x,y,width,color=ink) => logo.replace('<svg ', `<svg x="${x}" y="${y}" width="${width}" height="${width*500/760}" `).replaceAll('currentColor',color)
+  const brand = (x,y,width,color=ink) => logo.replace('<svg ', `<svg x="${x}" y="${y}" width="${width}" height="${width*59.42/90.93}" `).replaceAll('currentColor',color)
   const people = (y, rows=1, spacing=76) => '<g fill="#ff0000">'+Array.from({length: rows},(_,r)=>Array.from({length: 17},(_,i)=>{const x=i*spacing-18;return `<circle cx="${x}" cy="${y+r*180}" r="17"/><rect x="${x-10}" y="${y+r*180+30}" width="20" height="130"/>`}).join('')).join('')+'</g>'
   const footerPeople = () => '<g fill="#ff0000">'+Array.from({length:14},(_,i)=>{const x=58+i*(964/13);return `<circle cx="${x}" cy="1224" r="15"/><rect x="${x-9}" y="1250" width="18" height="85"/>`}).join('')+'</g>'
   const patternPeople = () => '<g fill="#ff0000">'+Array.from({length:9},(_,row)=>Array.from({length:17},(_,column)=>{const x=22+column*74,y=30+row*201;return `<circle cx="${x}" cy="${y}" r="17"/><rect x="${x-10}" y="${y+30}" width="20" height="130"/>`}).join('')).join('')+'</g>'
