@@ -107,8 +107,10 @@
 }
 
 @media(max-width:700px){
- .memorial-person{top:430px}
- .memorial-stage{min-height:960px}
+ .memorial-person{top:calc(var(--memorial-mobile-person-top,340px) - 32px)}
+ .memorial-portrait{height:clamp(150px,23svh,200px)}
+ .memorial-biography{padding-top:8px}
+ .memorial-stage{min-height:calc(var(--memorial-mobile-person-top,340px) + 340px)}
  .memorial-reduced .memorial-person{top:auto}
  .memorial-reduced .memorial-stage{min-height:0}
 }
@@ -157,3 +159,5 @@
 .memorial-hero .opening-scroll-hint{bottom:calc(var(--opening-figures-height) + 26px)}
 @media(max-width:700px){.opening-poster-copy{width:calc(100% - 40px);margin-left:calc((100vw - 40px) / -2);bottom:calc(var(--opening-figures-height) + 70px)}.opening-poster-copy p{font-size:13px;line-height:1.55}}
 @media(max-height:600px){.opening-poster-copy{bottom:calc(var(--opening-figures-height) + 54px)}.opening-poster-copy p{font-size:12px;line-height:1.45}.memorial-hero .opening-scroll-hint{bottom:calc(var(--opening-figures-height) + 18px);font-size:10px}}
+
+@media(max-width:700px){.memorial-footnote{justify-content:center;text-align:center}.memorial-footnote>span{display:none}}

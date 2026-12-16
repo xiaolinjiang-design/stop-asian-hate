@@ -1,4 +1,6 @@
-export const posterCategories = ['Minimisation or dismissal', 'Racist or xenophobic epithets', 'Verbal harassment', 'Physical abuse', 'Being looked down upon', 'Exclusion', 'Workplace discrimination', 'Discrimination in services', 'Institutional racism', 'Ethnic stereotyping', 'Sexual or gender-based harassment']
+import { researchQuotes } from './researchQuotes'
+
+export const posterCategories = [...new Set(researchQuotes.map(quote => quote.category))]
 let selectedCategory = ''
 let selectedQuote = null
 export function setPosterCategory(category, quote = null) { selectedCategory = category; selectedQuote = quote }
