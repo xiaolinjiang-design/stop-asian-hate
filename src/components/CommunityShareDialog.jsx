@@ -32,9 +32,9 @@ export default function CommunityShareDialog({ poster, onClose, onShared }) {
     <DialogContent className="community-share-dialog" showCloseButton={state !== 'sending'} onEscapeKeyDown={event => { if (sending.current) event.preventDefault() }} onPointerDownOutside={event => { if (sending.current) event.preventDefault() }}>
       <div className="community-share-badge" aria-hidden="true">{state === 'shared' ? <Check size={32}/> : <ShareNetwork size={32}/>}</div>
       <div className="community-share-body">
-      <DialogTitle>{state === 'shared' ? 'Your poster has been shared.' : 'Share your poster'}</DialogTitle>
+      <DialogTitle>{state === 'shared' ? 'Your poster has been shared.' : 'Poster downloaded'}</DialogTitle>
       <div className="community-share-pages">{images.map((image,index)=><img key={index} className="community-share-preview" src={image} width="1080" height="1350" alt={`Poster page ${index+1} of ${images.length} to be made public`}/>)}</div>
-      <DialogDescription>{state === 'shared' ? 'Thank you for adding your voice.' : 'Your story matters. Together, we can build a living map of our experiences and make them harder to ignore.'}</DialogDescription>
+      <DialogDescription>{state === 'shared' ? 'Thank you for adding your voice.' : 'Would you like to share it with the community?'}</DialogDescription>
       {state === 'shared' ? <Button onClick={() => { onClose(); openCommunityGallery() }}>View community gallery</Button> : <form onSubmit={share}>
         {error && <p role="alert" className="community-error">{error}</p>}
         <div className="community-share-actions"><Button type="button" variant="ghost" disabled={state === 'sending'} onClick={onClose}>Not now</Button><Button type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sharing…' : 'Share with the community'}</Button></div>

@@ -29,7 +29,7 @@ body:has(.story-film) .header .brand{color:var(--paper)}
 
 .header-over-hero::before{content:"";position:fixed;inset:0 0 auto;height:180px;background:rgba(34,34,34,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);pointer-events:none;z-index:-1;opacity:0;transition:opacity .2s ease}
 .header-over-hero.header-glass::before{opacity:1}
-@media(max-width:700px){.header-over-hero::before{height:150px}}
+@media(max-width:700px){.header-over-hero::before{height:150px}.header-over-hero.header-scrolled::before{opacity:1}}
 @media(prefers-reduced-motion:reduce){.header-over-hero::before{transition:none}}
 
 .header .brand{padding:5px 12px}.header .brand svg.campaign-logo{width:112px;height:78px;flex:none}@media(max-width:700px){.header .brand svg.campaign-logo{width:90px;height:63px}.header .brand{padding:4px 0}}

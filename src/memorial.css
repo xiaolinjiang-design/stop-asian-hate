@@ -107,7 +107,7 @@
 }
 
 @media(max-width:700px){
- .memorial-person{top:calc(var(--memorial-mobile-person-top,340px) - 32px)}
+ .memorial-person{top:var(--memorial-mobile-person-top,340px)}
  .memorial-portrait{height:clamp(150px,23svh,200px)}
  .memorial-biography{padding-top:8px}
  .memorial-stage{min-height:calc(var(--memorial-mobile-person-top,340px) + 340px)}
@@ -161,3 +161,18 @@
 @media(max-height:600px){.opening-poster-copy{bottom:calc(var(--opening-figures-height) + 54px)}.opening-poster-copy p{font-size:12px;line-height:1.45}.memorial-hero .opening-scroll-hint{bottom:calc(var(--opening-figures-height) + 18px);font-size:10px}}
 
 @media(max-width:700px){.memorial-footnote{justify-content:center;text-align:center}.memorial-footnote>span{display:none}}
+
+/* Reduced motion keeps the memorials in normal document flow. */
+.memorial-reduced .memorial-introduction{transform:none;opacity:1}
+.memorial-reduced .opening-poster-copy,.memorial-reduced .opening-figures{display:none}
+.memorial-reduced .memorial-footnote{position:static;margin-top:40px;opacity:1;justify-content:center;text-align:center}
+.memorial-reduced .memorial-footnote>span{display:none}
+.memorial-reduced .memorial-footnote button{min-height:44px;padding:10px 0}
+@media(max-width:700px){
+ .memorial-mobile:not(.memorial-reduced) .memorial-stage{height:var(--memorial-viewport-height,100svh);min-height:0}
+ .memorial-mobile:not(.memorial-reduced) .memorial-portrait{height:var(--memorial-mobile-portrait-height,clamp(150px,23svh,200px))}
+ .memorial-mobile:not(.memorial-reduced) .memorial-gallery{margin:0;transform:translateY(calc(var(--portraits-enter-y,24px) + var(--memorial-mobile-content-y,0px)))}
+ .memorial-mobile:not(.memorial-reduced) .memorial-footnote{bottom:calc(12px + env(safe-area-inset-bottom,0px));min-height:44px;font-size:11px;isolation:isolate;background:var(--coal)}
+ .memorial-mobile:not(.memorial-reduced) .memorial-footnote::before{content:"";position:absolute;inset:-24px -16px 0;z-index:-1;background:linear-gradient(transparent,var(--coal) 24px);pointer-events:none}
+ .memorial-mobile .memorial-footnote button{min-height:44px;padding:10px 0}
+}
