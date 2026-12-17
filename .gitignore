@@ -8,3 +8,6 @@ work/
 .DS_Store
 *.local
 standalone.html
+
+supabase/.temp/
+supabase/.branches/

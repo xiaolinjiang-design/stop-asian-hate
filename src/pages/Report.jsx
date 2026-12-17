@@ -13,6 +13,8 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
+import CommunityShareDialog from '@/components/CommunityShareDialog'
+import { canOfferCommunityShare } from '@/lib/communityRules'
 import StoryComposer from '@/components/StoryComposer'
 import { posterCategories, takePosterCategory, peekPosterCategory, peekPosterQuote } from '@/lib/poster'
 import { researchQuotes, researchSource, researchCategoryIndex } from '@/lib/researchQuotes'
@@ -25,10 +27,10 @@ const templates = [['testimony','Personal testimony'],['pattern','Break the patt
 const researchTemplates = [...templates, ['bordered-quote','Red border · Research quote']]
 const slogans = [...uploadedSolidarityTemplates,['solidarity','I stand with you'],['rights','Our rights are not optional'],['jacky','We are Jacky.'],['patience','Do not mistake our patience for a lack of expectations.'],['loud','Let’s be loud and aggressive.'],['identity-white','Stop Asian Hate · White'],['identity-black','Stop Asian Hate · Black'],['silence','Silence Will Not Protect Us'],['boundaries','Asian men are not your punching bags. Asian women are not your fetishes.'],['justice-age','Old enough to kill, old enough to jail.'],['stand-together','I stand with you · Solidarity poster']]
 
-export default function Report() {
+export default function Report({ initialMode = 'research' }) {
   const [initialQuote] = useState(() => peekPosterQuote() || researchQuotes.find(q=>posterCategories[researchCategoryIndex(q.category)]===peekPosterCategory()) || null)
   useEffect(()=>{takePosterCategory()},[])
-  const [mode,setMode] = useState('research')
+  const [mode,setMode] = useState(initialMode)
   const [quote,setQuote] = useState(initialQuote)
   const [category,setCategory] = useState(initialQuote?.category || 'all')
   const [quoteSearch,setQuoteSearch] = useState('')
@@ -44,6 +46,8 @@ export default function Report() {
   const [signatures,setSignatures] = useState({research:'',story:'',solidarity:''})
   const [backgrounds,setBackgrounds] = useState({research:true,story:true,solidarity:false})
   const posterImage = useRef(null)
+  const [communityPoster,setCommunityPoster] = useState(null)
+  const sharedPosters=useRef(new Set()), exportRequests=useRef(new Map()), exporting=useRef(false)
   const [status,setStatus] = useState(''), [busy,setBusy] = useState(false)
   const controls = useRef(null), storyInput=useRef(null), quoteButton=useRef(null), quotePanelTitle=useRef(null)
   const studio=useRef(null), layoutBefore=useRef(null), layoutAnimations=useRef([])
@@ -89,9 +93,10 @@ export default function Report() {
   }
   function changeMode(next) {setMobileView('edit');if(quotePickerOpen)capturePreviewLayout();setQuotePickerOpen(false);setMode(next);setStatus('');controls.current?.scrollTo({top:0,behavior:'instant'})}
   async function save(share=false) {
+    if(exporting.current)return
     if(isResearch&&!activeQuote){setStatus('Choose a quote before sharing.');quoteButton.current?.focus();return}
     if(isStory&&!story.trim()){setStatus('Add your story before sharing.');storyInput.current?.focus();return}
-    setBusy(true);setStatus('')
+    exporting.current=true;setBusy(true);setStatus('')
     try {
       await document.fonts.ready
       const files=[]
@@ -108,7 +113,12 @@ export default function Report() {
         download(multiple?await posterArchive(files):files[0])
         setStatus(multiple?`${files.length} pages downloaded as a ZIP. Unzip to share the numbered images in order.`:share?'Poster downloaded. You can attach it to a social post.':'Poster downloaded.')
       }
-    }catch(error){if(error.name!=='AbortError')setStatus('Could not prepare the image. Please try again.')}finally{setBusy(false)}
+      const fingerprint=JSON.stringify([mode,text,signature,location,hashtags,design,light])
+      if(canOfferCommunityShare(mode,share,text,signature)&&!sharedPosters.current.has(fingerprint)) {
+        if(!exportRequests.current.has(fingerprint))exportRequests.current.set(fingerprint,crypto.randomUUID())
+        setCommunityPoster({id:exportRequests.current.get(fingerprint),files,story:text.trim(),signature:signature.trim(),kind:isStory?'story':'quote',quoteReference:isResearch?activeQuote?.reference || '':'',design,light,location,hashtags,fingerprint})
+      }
+    }catch(error){if(error.name!=='AbortError')setStatus('Could not prepare the image. Please try again.')}finally{exporting.current=false;setBusy(false)}
   }
   function templateChoices(items) {return <RadioGroup value={design} onValueChange={value=>setDesigns(current=>({...current,[mode]:value}))} className="grid grid-cols-2 gap-3" aria-label={isReady?'Choose a message':'Template'}>{items.map(([value,label])=><Label key={value} htmlFor={`design-${value}`} className="template-card flex cursor-pointer flex-col items-start gap-3 rounded-lg border p-3 has-[[data-state=checked]]:border-foreground"><img className="h-28 w-full object-contain" alt="" width="1080" height="1350" src={templateUrls[value]}/><span className="template-card-label text-xs leading-4">{label}</span><RadioGroupItem className="sr-only" value={value} id={`design-${value}`}/></Label>)}</RadioGroup>}
   function showMobilePreview() {
@@ -123,7 +133,7 @@ export default function Report() {
   function openQuotePicker() {capturePreviewLayout();setDraftQuote(quote);setCategory('all');setQuoteSearch('');setQuotePickerOpen(true)}
   function closeQuotePicker() {capturePreviewLayout();setQuotePickerOpen(false);requestAnimationFrame(()=>quoteButton.current?.focus({preventScroll:true}))}
   useEffect(()=>{if(quotePickerOpen)quotePanelTitle.current?.focus({preventScroll:true})},[quotePickerOpen])
-  return <Tabs ref={studio} data-mobile-view={mobileView} value={mode} onValueChange={changeMode} className={`poster-configurator gap-0 ${quotePickerOpen?'quote-library-open':''}`} aria-label="Poster studio">
+  return <><Tabs ref={studio} data-mobile-view={mobileView} value={mode} onValueChange={changeMode} className={`poster-configurator gap-0 ${quotePickerOpen?'quote-library-open':''}`} aria-label="Poster studio">
     <div className="config-settings"><div className="config-mode-switch"><TabsList className="w-full h-10 p-1 rounded-xl bg-neutral-100 gap-1">{modes.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id} aria-label={label} title={label} className="config-mode-segment gap-2 px-3 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"><Icon size={16}/>{mode===id&&<span>{label}</span>}</TabsTrigger>)}</TabsList></div>
     <TabsContent value={mode} className="config-settings-content mt-0">
       <ScrollArea className="min-h-0 h-full"><div className="space-y-6 p-6" ref={controls}>
@@ -159,5 +169,5 @@ export default function Report() {
         <Button disabled={busy} onClick={()=>save()}><Download size={20}/>{busy?'Preparing…':multiple?'Download all':'Download'}</Button></div></div>
       </>}
     </div>
-  </Tabs>
+  </Tabs><CommunityShareDialog poster={communityPoster} onClose={()=>setCommunityPoster(null)} onShared={fingerprint=>sharedPosters.current.add(fingerprint)}/></>
 }
