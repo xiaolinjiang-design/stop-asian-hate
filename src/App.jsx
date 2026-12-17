@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Header, Footer } from '@/components/Layout'
-import Story from '@/pages/Story'
 import CommunityGallery from '@/components/CommunityGallery'
 import { readRouteHash } from '@/lib/routes'
-import Explore from '@/pages/Explore'
-import Report from '@/pages/Report'
+import Story from '@/pages/Story'
 import About from '@/pages/About'
 import Sources from '@/pages/Sources'
 import Methodology from '@/pages/Methodology'
@@ -12,8 +10,11 @@ import Privacy from '@/pages/Privacy'
 import GetInvolved from '@/pages/GetInvolved'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 
+const Report = lazy(() => import('@/pages/Report'))
+const PageLoading = () => <p className="page-loading" role="status">Loading…</p>
+
 const chapters = new Set(['lived', 'invisible', 'system', 'fragments', 'together', 'mission'])
-const pages = { gallery: CommunityGallery, story: Story, explore: Explore, report: Report, about: About, involved: GetInvolved, sources: Sources, methodology: Methodology, privacy: Privacy }
+const pages = { gallery: CommunityGallery, story: Story, explore: Report, report: Report, about: About, involved: GetInvolved, sources: Sources, methodology: Methodology, privacy: Privacy }
 const titles = { gallery: 'Community gallery', story: 'Home', explore: 'Create a poster', report: 'Create a poster', about: 'About', involved: 'Get involved', sources: 'Research and sources', methodology: 'Methodology', privacy: 'Privacy' }
 const readHash = () => readRouteHash(location.hash)
 
@@ -61,5 +62,5 @@ export default function App() {
     update(); addEventListener('scroll', update, { passive: true }); addEventListener('resize', update)
     return () => { removeEventListener('scroll', update); removeEventListener('resize', update) }
   }, [route])
-  return <><a className="skip" href="#main">Skip to content</a><Header route={route} onNavigate={navigate} /><main id="main" data-page={route} ref={main} tabIndex={-1}><Page /></main><Footer onNavigate={navigate} /><Dialog open={posterOpen} onOpenChange={setPosterOpen}><DialogContent mobileSheet className="poster-dialog border-0 p-0 gap-0 overflow-hidden sm:max-w-[1200px]" aria-describedby="poster-dialog-description"><DialogHeader className="px-6 py-5 pr-14 text-left"><DialogTitle className="text-xl font-medium tracking-tight">Make your voice heard. Create a poster.</DialogTitle><DialogDescription id="poster-dialog-description" className="poster-introduction">Choose a quote you relate to, share your own experience, or show solidarity. Customize your poster, then download or share it.</DialogDescription></DialogHeader><Report initialMode={posterMode} /></DialogContent></Dialog><div className="reading-progress" style={{ width: `${progress}%` }} aria-hidden="true" /></>
+  return <><a className="skip" href="#main">Skip to content</a><Header route={route} onNavigate={navigate} /><main id="main" data-page={route} ref={main} tabIndex={-1}><Suspense fallback={<PageLoading />}><Page /></Suspense></main><Footer onNavigate={navigate} /><Dialog open={posterOpen} onOpenChange={setPosterOpen}><DialogContent mobileSheet className="poster-dialog border-0 p-0 gap-0 overflow-hidden sm:max-w-[1200px]" aria-describedby="poster-dialog-description"><DialogHeader className="px-6 py-5 pr-14 text-left"><DialogTitle className="text-xl font-medium tracking-tight">Make your voice heard. Create a poster.</DialogTitle><DialogDescription id="poster-dialog-description" className="poster-introduction">Choose a quote you relate to, share your own experience, or show solidarity. Customize your poster, then download or share it.</DialogDescription></DialogHeader><Suspense fallback={<PageLoading />}><Report initialMode={posterMode} /></Suspense></DialogContent></Dialog><div className="reading-progress" style={{ width: `${progress}%` }} aria-hidden="true" /></>
 }

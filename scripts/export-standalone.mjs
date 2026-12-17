@@ -1,8 +1,10 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
+import { build } from 'vite'
 
 const project = path.resolve(import.meta.dirname, '..')
-const dist = path.join(project, 'dist')
+const dist = path.join(project, 'work', 'standalone-dist')
+await build({ root: project, base: '/', build: { outDir: dist, emptyOutDir: true, rolldownOptions: { output: { codeSplitting: false } } } })
 const destination = process.argv[2] || path.join(project, 'standalone.html')
 const read = filename => readFile(path.join(dist, filename), 'utf8')
 const dataURL = async (filename, mime) => `data:${mime};base64,${(await readFile(path.join(dist, filename))).toString('base64')}`

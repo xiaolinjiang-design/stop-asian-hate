@@ -114,6 +114,7 @@ test('browser preflight works and unsupported origins are rejected',async()=>{
   const server=backend()
   const options=await server.handle(new Request('https://project.supabase.co/',{method:'OPTIONS',headers:{origin:'https://xiaolinjiang-design.github.io'}}))
   assert.equal(options.status,204);assert.equal(options.headers.get('access-control-allow-origin'),'https://xiaolinjiang-design.github.io')
+  assert.ok(options.headers.get('access-control-allow-headers').split(', ').includes('x-region'))
   const invalid=request();invalid.headers.set('origin','https://unrelated.example')
   assert.equal((await server.handle(invalid)).status,403)
 })

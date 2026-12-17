@@ -16,6 +16,14 @@ The browser has only a public publishable key. It can read the public columns of
 
 `community_submissions` and `community_submission_limits` are private. Consent version is `public-gallery-v2`. No poster is submitted during a download or native social share without the separate public-sharing consent.
 
+## Performance
+
+The editor is loaded on demand, so gallery visitors do not download its poster templates. Gallery pages are cached in memory for 30 seconds and concurrent reads share one request. A confirmed submission clears this cache. The first four gallery images load eagerly; later cards load as they approach the viewport. Original PNG files remain unchanged.
+
+Sharing runs in `eu-west-1`, alongside this project's database and Storage. The function allows the SDK's `x-region` header. Uploads run in batches of up to three pages while preserving page order. On failure, the batch settles before cleanup so no successful sibling upload is missed. Deploy the function before publishing the regional frontend invocation.
+
+The standalone HTML export uses a separate single-bundle build in `work/standalone-dist`; the hosted build keeps its editor chunk separate.
+
 ## Maintenance
 
 Use Node 22.12 or later. `npm test` runs isolated API, database-permission and UI tests; `npm run build` produces the website. Tests do not publish fake gallery entries.

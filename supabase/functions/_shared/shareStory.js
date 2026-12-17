@@ -1,3 +1,4 @@
+import { uploadPosterPages } from './uploadPages.js'
 import { maxRequestBytes, SubmissionError, validatePng, validateStoryFields } from './communityValidation.js'
 
 const origins = new Set(['https://xiaolinjiang-design.github.io', 'http://localhost:4173', 'http://127.0.0.1:4173', 'null'])
@@ -25,7 +26,7 @@ async function readForm(req) {
 export function createShareStoryHandler({ admin, ipSalt }) {
   return async req => {
     const origin = req.headers.get('origin')
-    const headers = { 'Access-Control-Allow-Origin': origins.has(origin) ? origin : 'https://xiaolinjiang-design.github.io', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin', 'Cache-Control': 'no-store' }
+    const headers = { 'Access-Control-Allow-Origin': origins.has(origin) ? origin : 'https://xiaolinjiang-design.github.io', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-region', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin', 'Cache-Control': 'no-store' }
     const respond = (body, status = 200) => Response.json(body, { status, headers })
     if (origin && !origins.has(origin)) return respond({ error: 'This sharing request came from an unsupported website.' }, 403)
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers })
@@ -55,14 +56,7 @@ export function createShareStoryHandler({ admin, ipSalt }) {
       const { data: allowed, error: rateError } = await admin.rpc('reserve_community_submission', { visitor_hash: ipHash })
       if (rateError) throw rateError
       if (!allowed) throw new SubmissionError('We’ve received several posters recently. Please try sharing again later; your download is ready to keep.', 429)
-      // Unique attempt paths let a failed or concurrent request clean up only its own files.
-      const attempt = crypto.randomUUID()
-      for (const [index, image] of images.entries()) {
-        const path = `${id}/${attempt}/${String(index + 1).padStart(2, '0')}.png`
-        const { error } = await admin.storage.from('community-posters').upload(path, image, { contentType: 'image/png', upsert: false, cacheControl: '31536000' })
-        if (error) throw error
-        uploaded.push(path)
-      }
+      const imagePaths = await uploadPosterPages(images, { storage:admin.storage.from('community-posters'), id, uploaded })
       const normalize = value => value.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en-US')
       const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('')
       const groupHash = await hash(JSON.stringify([kind, kind === 'quote' ? quoteReference : normalize(story), design, light, normalize(location), hashtags]))
@@ -71,7 +65,7 @@ export function createShareStoryHandler({ admin, ipSalt }) {
       const { data: publication, error: publishError } = await admin.rpc('publish_community_poster', {
         submission_id: id, fingerprint, group_key: groupHash, contributor_key: contributorHash,
         poster_kind: kind, poster_story: story, poster_signature: signature,
-        quote_ref: quoteReference, paths: uploaded,
+        quote_ref: quoteReference, paths: imagePaths,
       })
       if (publishError) {
         // A database error confirms rollback; a connection error may hide a successful commit.

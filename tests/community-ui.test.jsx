@@ -5,17 +5,18 @@ import userEvent from '@testing-library/user-event'
 import { setPosterCategory } from '../src/lib/poster'
 import { researchQuotes } from '../src/lib/researchQuotes'
 
-const api = vi.hoisted(() => ({ submit: vi.fn(), load: vi.fn(), open: vi.fn() }))
+const api = vi.hoisted(() => ({ submit: vi.fn(), load: vi.fn(), cached: vi.fn(), open: vi.fn() }))
 vi.mock('@/lib/community', () => ({
 
-  submitCommunityPoster: api.submit, loadCommunityPosters: api.load, openCommunityGallery: api.open,
+  getCachedCommunityPosters: api.cached, submitCommunityPoster: api.submit, loadCommunityPosters: api.load, openCommunityGallery: api.open,
 }))
 vi.mock('@/lib/posterArtwork', () => ({ posterArtwork: () => '<svg/>', artworkUrl: () => 'data:image/svg+xml,<svg/>' }))
 import Report from '../src/pages/Report'
 import CommunityGallery from '../src/components/CommunityGallery'
 
 beforeEach(() => {
-  api.submit.mockReset();api.load.mockReset();api.open.mockReset()
+  api.submit.mockReset();api.load.mockReset();api.cached.mockReset();api.open.mockReset()
+  api.cached.mockReturnValue(null)
   globalThis.Image = class { async decode() {} }
   api.load.mockResolvedValue({posters:[],hasMore:false});api.submit.mockResolvedValue({id:'published'})
 })
@@ -76,6 +77,31 @@ describe('download invitation', () => {
   })
 })
 describe('Community gallery page',()=>{
+  it('reserves poster spaces during loading and keeps existing posters visible when loading more',async()=>{
+    let finish
+    api.load.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+    const user=userEvent.setup(),{container}=render(<CommunityGallery />)
+    expect(screen.getByRole('status').textContent).toBe('Loading community posters…')
+    expect(container.querySelectorAll('.community-poster-skeleton')).toHaveLength(1)
+    finish({posters:[{id:'one',kind:'story',signature:'Lin',story:'A story.',images:['https://example.com/one.png']}],hasMore:true})
+    await screen.findByRole('button',{name:'Read a story shared by Lin'})
+    expect(container.querySelectorAll('.community-poster-skeleton')).toHaveLength(0)
+    api.load.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+    await user.click(screen.getByRole('button',{name:'More posters'}))
+    expect(screen.getByRole('button',{name:'Read a story shared by Lin'})).toBeTruthy()
+    expect(container.querySelectorAll('.community-poster-skeleton')).toHaveLength(1)
+    finish({posters:[],hasMore:false})
+    await waitFor(()=>expect(screen.queryByRole('status')).toBeNull())
+    expect(container.querySelectorAll('.community-poster-skeleton')).toHaveLength(0)
+  })
+  it('shows cached posters immediately when returning to the gallery',()=>{
+    const cached={posters:[{id:'cached',kind:'story',signature:'Lin',story:'A saved story.',images:['https://example.com/cached.png']}],hasMore:false}
+    api.cached.mockReturnValue(cached)
+    api.load.mockReturnValue(new Promise(()=>{}))
+    render(<CommunityGallery />)
+    expect(screen.getByRole('button',{name:'Read a story shared by Lin'})).toBeTruthy()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
   it('has an honest empty state, not sample submissions',async()=>{
     render(<CommunityGallery />)
     await screen.findByText('Be the first to share. Share your experience to help build a living map of what Asian communities face, and make these experiences harder to ignore.')

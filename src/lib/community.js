@@ -1,3 +1,4 @@
+import { createGalleryCache } from './galleryCache'
 import { createClient } from '@supabase/supabase-js'
 
 // These are public connection details. Privileged keys belong only on the server.
@@ -21,7 +22,7 @@ export async function submitCommunityPoster({ id, files, story, signature, kind,
   body.set('location', location || '')
   body.set('hashtags', hashtags || '')
   files.forEach(file => body.append('posters', file))
-  const { data, error } = await client.functions.invoke('share-story', { body, timeout: 45000 })
+  const { data, error } = await client.functions.invoke('share-story', { body, timeout: 45000, region: 'eu-west-1' })
   if (error) {
     let message = 'Your poster could not be shared. Please try again. Your download is still yours.'
     if (error.context instanceof Response) {
@@ -31,11 +32,12 @@ export async function submitCommunityPoster({ id, files, story, signature, kind,
     throw new Error(message)
   }
   if (!data?.id) throw new Error('The upload was not confirmed. Please try again.')
+  galleryCache.clear()
   window.dispatchEvent(new CustomEvent('community-posters-updated'))
   return data
 }
 
-export async function loadCommunityPosters(offset = 0, kind = 'all') {
+async function fetchCommunityPosters(offset = 0, kind = 'all') {
   let query = client.from('community_posters')
     .select('id,kind,story,signature,quote_reference,image_paths,contribution_count,created_at')
   if (kind !== 'all') query = query.eq('kind', kind)
@@ -52,6 +54,10 @@ export async function loadCommunityPosters(offset = 0, kind = 'all') {
     })),
   }
 }
+
+const galleryCache = createGalleryCache(fetchCommunityPosters)
+export const loadCommunityPosters = galleryCache.load
+export const getCachedCommunityPosters = galleryCache.peek
 
 export function openCommunityGallery() {
   window.dispatchEvent(new CustomEvent('open-community-gallery'))
