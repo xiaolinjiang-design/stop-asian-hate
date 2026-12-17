@@ -7,7 +7,7 @@ import { researchQuotes } from '../src/lib/researchQuotes'
 
 const api = vi.hoisted(() => ({ submit: vi.fn(), load: vi.fn(), open: vi.fn() }))
 vi.mock('@/lib/community', () => ({
-  
+
   submitCommunityPoster: api.submit, loadCommunityPosters: api.load, openCommunityGallery: api.open,
 }))
 vi.mock('@/lib/posterArtwork', () => ({ posterArtwork: () => '<svg/>', artworkUrl: () => 'data:image/svg+xml,<svg/>' }))
