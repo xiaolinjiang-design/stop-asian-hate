@@ -27,7 +27,7 @@ const templates = [['testimony','Personal testimony'],['pattern','Break the patt
 const researchTemplates = [...templates, ['bordered-quote','Red border · Research quote']]
 const slogans = [...uploadedSolidarityTemplates,['solidarity','I stand with you'],['rights','Our rights are not optional'],['jacky','We are Jacky.'],['patience','Do not mistake our patience for a lack of expectations.'],['loud','Let’s be loud and aggressive.'],['identity-white','Stop Asian Hate · White'],['identity-black','Stop Asian Hate · Black'],['silence','Silence Will Not Protect Us'],['boundaries','Asian men are not your punching bags. Asian women are not your fetishes.'],['justice-age','Old enough to kill, old enough to jail.'],['stand-together','I stand with you · Solidarity poster']]
 
-export default function Report({ initialMode = 'research' }) {
+export default function Report({ initialMode = 'research', initialStory = null }) {
   const [initialQuote] = useState(() => peekPosterQuote() || researchQuotes.find(q=>posterCategories[researchCategoryIndex(q.category)]===peekPosterCategory()) || null)
   useEffect(()=>{takePosterCategory()},[])
   const [mode,setMode] = useState(initialMode)
@@ -39,11 +39,11 @@ export default function Report({ initialMode = 'research' }) {
   const mobilePreviewButton=useRef(null), mobileBackButton=useRef(null)
   const [draftQuote,setDraftQuote] = useState(initialQuote)
   const [page,setPage] = useState(0)
-  const [story,setStory] = useState(''), [storyTags,setStoryTags] = useState([])
-  const [place,setPlace] = useState(''), [date,setDate] = useState('')
+  const [story,setStory] = useState(initialStory?.story || ''), [storyTags,setStoryTags] = useState(initialStory?.categories || [])
+  const [place,setPlace] = useState(initialStory?.place || ''), [date,setDate] = useState('')
   const [datePickerOpen,setDatePickerOpen] = useState(false)
   const [designs,setDesigns] = useState({research:'testimony',story:'testimony',solidarity:'solidarity'})
-  const [signatures,setSignatures] = useState({research:'',story:'',solidarity:''})
+  const [signatures,setSignatures] = useState({research:'',story:initialStory?.signature || '',solidarity:''})
   const [backgrounds,setBackgrounds] = useState({research:true,story:true,solidarity:false})
   const posterImage = useRef(null)
   const [communityPoster,setCommunityPoster] = useState(null)
@@ -114,7 +114,7 @@ export default function Report({ initialMode = 'research' }) {
         setStatus(multiple?`${files.length} pages downloaded as a ZIP. Unzip to share the numbered images in order.`:share?'Poster downloaded. You can attach it to a social post.':'Poster downloaded.')
       }
       const fingerprint=JSON.stringify([mode,text,signature,location,hashtags,design,light])
-      if(canOfferCommunityShare(mode,share,text,signature)&&!sharedPosters.current.has(fingerprint)) {
+      if(!initialStory&&canOfferCommunityShare(mode,share,text,signature)&&!sharedPosters.current.has(fingerprint)) {
         if(!exportRequests.current.has(fingerprint))exportRequests.current.set(fingerprint,crypto.randomUUID())
         setCommunityPoster({id:exportRequests.current.get(fingerprint),files,story:text.trim(),signature:signature.trim(),kind:isStory?'story':'quote',quoteReference:isResearch?activeQuote?.reference || '':'',design,light,location,hashtags,fingerprint})
       }

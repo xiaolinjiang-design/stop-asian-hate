@@ -12,5 +12,5 @@
       }
     }
   },
-  "functions": { "share-story": { "verify_jwt": false } }
+  "functions": { "share-story": { "verify_jwt": false }, "map-stories": { "verify_jwt": false } }
 }

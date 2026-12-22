@@ -4,7 +4,9 @@ import { createClient } from '@supabase/supabase-js'
 // These are public connection details. Privileged keys belong only on the server.
 const url = import.meta.env.VITE_SUPABASE_URL || 'https://gkubcvvsiumzykjiwxho.supabase.co'
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Ae_HG-_j7weFxs8A02ySYA_G8296CH0'
-const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+export const communityClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+
+const client = communityClient
 
 export const communityPageSize = 12
 export { canOfferCommunityShare } from './communityRules'

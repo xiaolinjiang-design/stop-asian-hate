@@ -13,3 +13,5 @@ import './hero.css'
 import './memorial.css'
 
 import './navigation.css'
+
+import './living-map.css'
