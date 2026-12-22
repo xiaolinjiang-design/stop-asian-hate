@@ -61,3 +61,16 @@ export async function searchMapPlace(query,signal) {
     label:[feature.properties.name,feature.properties.city,feature.properties.state,feature.properties.country].filter((value,index,array)=>value&&array.indexOf(value)===index).join(', '),
   }))
 }
+
+export async function detectMapCity(point,signal) {
+  const url=new URL('https://photon.komoot.io/reverse')
+  url.searchParams.set('lon',point.lng);url.searchParams.set('lat',point.lat)
+  url.searchParams.set('limit','1');url.searchParams.set('lang','en')
+  const response=await fetch(url,{signal})
+  if(!response.ok) throw new Error('City detection is unavailable.')
+  const data=await response.json()
+  const place=data.features?.[0]?.properties
+  if(!place)return ''
+  const city=place.city||place.town||place.village||place.municipality||(['city','town','village','hamlet'].includes(place.osm_value)?place.name:'')
+  return typeof city==='string'?city.slice(0,120):''
+}

@@ -1,0 +1,106 @@
+/* Shared interaction states for controls with specialized layouts. */
+:root {
+  --control-hover: #e5e0d8;
+  --control-pressed: #d7d1c8;
+  --control-selected: #222222;
+  --control-on-selected: #f4efe5;
+  --control-focus: #55514b;
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-category-chips [data-slot=toggle-group-item][data-state=off]:hover,
+  .config-mode-switch [data-slot=tabs-trigger][data-state=inactive]:hover,
+  .community-filters button:not([aria-pressed=true]):hover,
+  .living-map-tools [data-slot=button]:not(:disabled):hover {
+    background: var(--control-hover);
+    color: var(--foreground);
+  }
+}
+.map-category-chips [data-slot=toggle-group-item][data-state=on],
+.config-mode-switch [data-slot=tabs-trigger][data-state=active] {
+  background: var(--control-selected);
+  color: var(--control-on-selected);
+  border-color: var(--control-selected);
+  box-shadow: none;
+}
+.config-mode-switch [data-slot=tabs-list] {
+  background: #fff;
+  border-radius: 999px;
+}
+.config-mode-switch [data-slot=tabs-trigger].config-mode-segment,
+.config-mode-switch [data-slot=tabs-trigger].config-mode-segment[data-state=active] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.community-filters button[aria-pressed=true] {
+  color: var(--foreground);
+  box-shadow: inset 0 -2px var(--foreground);
+}
+.map-category-chips [data-slot=toggle-group-item]:focus-visible,
+.config-mode-switch [data-slot=tabs-trigger]:focus-visible,
+.community-filters button:focus-visible,
+.living-map-tools [data-slot=button]:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 2px;
+}
+.living-map-tools .map-zoom [data-slot=button]:focus-visible {
+  outline-offset: -3px;
+}
+.map-category-chips [data-slot=toggle-group-item]:active,
+.config-mode-switch [data-slot=tabs-trigger]:active,
+.living-map-tools [data-slot=button]:active {
+  background: var(--control-pressed);
+  color: var(--foreground);
+}
+.map-category-chips [data-slot=toggle-group-item][data-state=on]:active,
+.config-mode-switch [data-slot=tabs-trigger][data-state=active]:active {
+  background: #383838;
+  color: var(--control-on-selected);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot=button], [data-slot=tabs-trigger], [data-slot=toggle-group-item] {
+    transition: none !important;
+  }
+}
+
+/* One moving selection surface for the Poster Studio segmented control. */
+.config-mode-switch [data-slot=tabs-list] {
+  position: relative;
+  isolation: isolate;
+}
+.config-mode-switch [data-slot=tabs-list]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 12px) / 2);
+  border-radius: 999px;
+  background: var(--control-selected);
+  transform: translateX(0);
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.config-mode-switch [data-slot=tabs-list][data-mode=story]::before {
+  transform: translateX(calc(100% + 4px));
+}
+.config-mode-switch [data-slot=tabs-trigger][data-state] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.config-mode-switch [data-slot=tabs-trigger][data-state=active] {
+  color: var(--control-on-selected);
+}
+@media (hover: hover) and (pointer: fine) {
+  .config-mode-switch [data-slot=tabs-trigger][data-state=inactive]:hover {
+    background: rgba(34, 34, 34, .06);
+  }
+}
+.config-mode-switch [data-slot=tabs-trigger][data-state=inactive]:active {
+  background: rgba(34, 34, 34, .1);
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .config-mode-switch [data-slot=tabs-list]::before { transition: none; }
+}

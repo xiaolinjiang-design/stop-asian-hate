@@ -31,5 +31,5 @@ export function uploadedSolidarityArtwork(design, signature = '', white = false)
   const artwork = white
     ? `<defs><filter id="white-poster" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 -1 0 0 1 -1 0 0 0 1 -1 0 0 0 1 0 0 0 1 0"/></filter></defs><g filter="url(#white-poster)">${imageElement}</g>`
     : imageElement
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">${artwork}${signature ? `<text transform="translate(143 1275) rotate(-90)" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="${white ? '#000000' : '#ffffff'}">${escape('Shared by ' + signature)}</text>` : ''}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">${artwork}${signature ? `<text transform="translate(143 1275) rotate(-90)" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="${white ? '#000000' : '#ffffff'}">${escape('@' + signature.trim().replace(/^@+/, ''))}</text>` : ''}</svg>`
 }

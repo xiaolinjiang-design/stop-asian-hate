@@ -1,6 +1,6 @@
 # Stop Asian Hate
 
-An independent, non-commercial website that remembers victims of violence, brings published accounts of anti-Asian racism to a wider audience, and offers a way to share personal experiences or show solidarity through posters.
+An independent, non-commercial website that remembers victims of violence, brings published accounts of anti-Asian racism to a wider audience, and centres on a living map where people can share personal experiences. Poster Studio lets visitors create posters from public map stories, choose ready-made designs or customize a message.
 
 This project grew out of Jacky Liang’s death and my own experiences of racism while living abroad. Incidents that once upset me had become so common that I began to accept them as ordinary. Reading other Asian people’s accounts made me realise how many of these experiences remain familiar, yet largely unheard.
 

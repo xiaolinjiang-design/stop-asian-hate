@@ -11,7 +11,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--foreground);
+  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -24,8 +24,8 @@
 :root {
   --background: #f4efe5; --foreground: #222222;
   --primary: #222222; --primary-foreground: #f4efe5;
-  --secondary: #c2d8c4; --secondary-foreground: #222222;
-  --ui-muted: #e4e8dd; --muted-foreground: #5b635c;
-  --accent: #c2d8c4; --accent-foreground: #222222;
-  --border: #b6bdb0; --input: #b6bdb0; --ring: #54735a; --radius: 0;
+  --secondary: #e5e0d8; --secondary-foreground: #222222;
+  --ui-muted: #e7e2da; --muted-foreground: #625e58;
+  --accent: #e5e0d8; --accent-foreground: #222222;
+  --border: #bcb6ad; --input: #bcb6ad; --ring: #55514b; --destructive: #b42318; --radius: 0;
 }

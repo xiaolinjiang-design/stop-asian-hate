@@ -1,6 +1,6 @@
 # Living map
 
-The `#map` page replaces Gallery in the main navigation. It starts at world view with the original campaign SVG, floating glass navigation and shadcn controls. Desktop contributions use the existing Radix Popover; mobile uses the existing Dialog bottom sheet. Category chips compose Radix ToggleGroup primitives and use exactly the report categories already in `researchQuotes.js`.
+The `#map` page is the default entry page and replaces Gallery in the main navigation. It starts at world view with the original campaign SVG, floating glass navigation and shadcn controls. Desktop contributions use the existing Radix Popover; mobile uses the existing Dialog bottom sheet. Category chips compose Radix ToggleGroup primitives and use exactly the report categories already in `researchQuotes.js`.
 
 ## Data and publishing
 
@@ -12,7 +12,7 @@ The `map-stories` Edge Function handles publication, reports and contributor rem
 
 Public clients have read access only to published story columns. They cannot insert, edit, remove, read hidden stories, or access reports, ownership records, consent records or removal hashes. Only the Edge Function has privileged credentials.
 
-After publishing, the contributor can copy a private removal link. Its random token is hashed on the server and retained in their browser when local storage is available. Private removal links skip measurement loading, and the token is removed from the address bar when the map consumes it. Removal hides the entry and clears the published text, signature and categories; copies already made by others cannot be recalled.
+After publishing, the contributor can delete their own story from its story panel. The random ownership token is hashed on the server and retained in their browser when local storage is available. Existing private removal links still work; they skip measurement loading and the token is removed from the address bar when the map consumes it. Removal hides the entry and clears the published text, signature and categories; copies already made by others cannot be recalled.
 
 ## Review workflow
 
@@ -22,9 +22,9 @@ There is no public moderation interface or volunteer account system in this rele
 
 ## Map providers
 
-MapLibre GL JS renders the map, with local Natural Earth geography for world land and borders and OpenFreeMap vector tiles for streets and place labels. The style uses cream land, charcoal water and red story pins. Attribution remains visible. Search uses Photon only when the search form is submitted, not on every keystroke. Device geolocation is requested only after the user presses its button and is used for local navigation; it does not submit a story or automatically select its pin.
+MapLibre GL JS renders the map, with local Natural Earth geography for world land and borders and OpenFreeMap vector tiles for streets and place labels. The style uses cream land, charcoal water and red story pins. Map attribution is included in the About this map dialog. Search uses Photon after a 350 ms typing pause (at least two characters) or when the search form is submitted. Changing the query cancels earlier requests. Placing or finishing a pin drag also sends its rounded coordinates to Photon reverse geocoding to suggest a city, never an address. The city remains editable; manual edits cancel pending lookups, older lookups are aborted, and failures leave manual entry available. Device geolocation is requested only after the user presses its button and is used for local navigation; it does not submit a story or automatically select its pin.
 
-Map results are bounded to 500 stories and refetched for the current viewport on pan/zoom. A message asks visitors to zoom in when more records exist. The list control gives a text alternative to interacting with pins. The page is loaded on demand and the map library is not needed on the homepage.
+Map results are bounded to 500 stories and refetched for the current viewport on pan/zoom. A message asks visitors to zoom in when more records exist. If the map cannot render, the Read stories control opens a list of available public stories. The page is loaded on demand; the memorial Home page does not load the map library. Publishing keeps the saved story open on the map, showing its handle, publication date, copy-link button and sharing controls. Ownership is retained locally and the owner can remove their story; the private removal link is no longer displayed. Voice input reuses StoryComposer and shows browser transcripts directly in the story field after the visitor starts it. The Share panel offers a Create a poster action that opens Poster Studio with the original public story and attribution. The Poster Studio menu item offers ready-made designs and custom text. Poster exports do not create map pins.
 
 ## Deployment
 

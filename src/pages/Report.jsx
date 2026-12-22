@@ -15,27 +15,28 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import CommunityShareDialog from '@/components/CommunityShareDialog'
 import { canOfferCommunityShare } from '@/lib/communityRules'
-import StoryComposer from '@/components/StoryComposer'
+import { Textarea } from '@/components/ui/textarea'
 import { posterCategories, takePosterCategory, peekPosterCategory, peekPosterQuote } from '@/lib/poster'
 import { researchQuotes, researchSource, researchCategoryIndex } from '@/lib/researchQuotes'
 import { paginateStory, posterArchive } from '@/lib/posterPages'
 import { posterArtwork, artworkUrl } from '@/lib/posterArtwork'
 import { uploadedSolidarityTemplates } from '@/lib/uploadedSolidarity'
 
-const modes = [{id:'research',label:'Words that resonate',icon:Quote},{id:'story',label:'Tell my story',icon:PenLine},{id:'solidarity',label:'Stand in solidarity',icon:Heart}]
-const templates = [['testimony','Personal testimony'],['pattern','Break the pattern']]
+const modes = [{id:'solidarity',label:'Ready-made',icon:Heart},{id:'story',label:'Custom text',icon:PenLine}]
+const templates = [['testimony','Personal testimony'],['pattern','Break the pattern'],['custom-statement','Bold statement'],['custom-bordered','Centered message · Red border']]
 const researchTemplates = [...templates, ['bordered-quote','Red border · Research quote']]
 const slogans = [...uploadedSolidarityTemplates,['solidarity','I stand with you'],['rights','Our rights are not optional'],['jacky','We are Jacky.'],['patience','Do not mistake our patience for a lack of expectations.'],['loud','Let’s be loud and aggressive.'],['identity-white','Stop Asian Hate · White'],['identity-black','Stop Asian Hate · Black'],['silence','Silence Will Not Protect Us'],['boundaries','Asian men are not your punching bags. Asian women are not your fetishes.'],['justice-age','Old enough to kill, old enough to jail.'],['stand-together','I stand with you · Solidarity poster']]
 
-export default function Report({ initialMode = 'research', initialStory = null }) {
+export default function Report({ initialMode = 'research', initialStory = null, solidarityOnly = false }) {
   const [initialQuote] = useState(() => peekPosterQuote() || researchQuotes.find(q=>posterCategories[researchCategoryIndex(q.category)]===peekPosterCategory()) || null)
   useEffect(()=>{takePosterCategory()},[])
-  const [mode,setMode] = useState(initialMode)
+  const publishedStory=Boolean(initialStory?.id)
+  const [mode,setMode] = useState(publishedStory?'story':initialMode==='story'?'story':'solidarity')
   const [quote,setQuote] = useState(initialQuote)
   const [category,setCategory] = useState(initialQuote?.category || 'all')
   const [quoteSearch,setQuoteSearch] = useState('')
   const [quotePickerOpen,setQuotePickerOpen] = useState(false)
-  const [mobileView,setMobileView] = useState('edit')
+  const [mobileView,setMobileView] = useState(publishedStory?'preview':'edit')
   const mobilePreviewButton=useRef(null), mobileBackButton=useRef(null)
   const [draftQuote,setDraftQuote] = useState(initialQuote)
   const [page,setPage] = useState(0)
@@ -44,6 +45,9 @@ export default function Report({ initialMode = 'research', initialStory = null }
   const [datePickerOpen,setDatePickerOpen] = useState(false)
   const [designs,setDesigns] = useState({research:'testimony',story:'testimony',solidarity:'solidarity'})
   const [signatures,setSignatures] = useState({research:'',story:initialStory?.signature || '',solidarity:''})
+  const [showHeading,setShowHeading]=useState(true)
+  const [showFooter,setShowFooter]=useState(true)
+  const [textWeight,setTextWeight]=useState(600)
   const [backgrounds,setBackgrounds] = useState({research:true,story:true,solidarity:false})
   const posterImage = useRef(null)
   const [communityPoster,setCommunityPoster] = useState(null)
@@ -77,16 +81,20 @@ export default function Report({ initialMode = 'research', initialStory = null }
   const activeQuote=quotePickerOpen?draftQuote:quote
   const text=isResearch?(activeQuote?.quote || ''):story
   const tags=isStory?storyTags:[]
-  const hashtags=tags.map(t=>'#'+t.replace(/[^a-zA-Z0-9 ]/g,'').split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join('')).join(' ')
+  const hashtags=tags.map(t=>'#'+t.replace(/[^a-zA-Z0-9 ]/g,'').split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join('')).join(' ')
   const location=isStory?[place.trim(),date].filter(Boolean).join(' · '):''
   const selectedDate=date?parseISO(`${date}-01`):undefined
-  const options={design,light,signature,shared:isResearch,attribution:isResearch?activeQuote:null,personalStory:isStory}
+  const publishedDate=initialStory?.created_at ? new Date(initialStory.created_at) : null
+  const publicationDate=isStory && publishedDate && !Number.isNaN(publishedDate.getTime())
+    ? new Intl.DateTimeFormat('en',{day:'numeric',month:'short',year:'numeric'}).format(publishedDate)
+    : ''
+  const options={design,light,signature,publicationDate,showHeading,showFooter,textWeight:isStory?textWeight:undefined,shared:isResearch,attribution:isResearch?activeQuote:null,personalStory:isStory}
   const storyPages=useMemo(()=>paginateStory(story),[story])
   const pages=isStory?storyPages:[text]
   const pageIndex=isStory?Math.min(page,pages.length-1):0
-  const svg=useMemo(()=>posterArtwork(pages[pageIndex] || (isResearch?'Choose a quote to begin.':'Your words belong here.'),hashtags,location,{...options,pageNumber:pageIndex+1,pageCount:pages.length}),[mode,design,light,signature,text,hashtags,location,activeQuote,pageIndex,pages.length])
+  const svg=useMemo(()=>posterArtwork(pages[pageIndex] || (isResearch?'Choose a quote to begin.':'Your words belong here.'),hashtags,location,{...options,pageNumber:pageIndex+1,pageCount:pages.length}),[mode,design,light,signature,text,hashtags,location,activeQuote,pageIndex,pages.length,showHeading,showFooter,textWeight,publicationDate])
   const previewUrl=useMemo(()=>artworkUrl(svg),[svg])
-  const templateUrls=useMemo(()=>Object.fromEntries((isReady?slogans:isResearch?researchTemplates:templates).map(([value])=>[value,artworkUrl(posterArtwork((isStory?pages[pageIndex]:text) || 'Your words belong here.',hashtags,location,{...options,design:value,light:value==='identity-white'?true:value==='identity-black'?false:light}))])),[mode,signature,text,hashtags,location,light,activeQuote,pageIndex,pages.length])
+  const templateUrls=useMemo(()=>Object.fromEntries((isReady?slogans:isResearch?researchTemplates:templates).map(([value])=>[value,artworkUrl(posterArtwork((isStory?pages[pageIndex]:text) || 'Your words belong here.',hashtags,location,{...options,design:value,light:value==='identity-white'?true:value==='identity-black'?false:light}))])),[mode,signature,text,hashtags,location,light,activeQuote,pageIndex,pages.length,showHeading,showFooter,textWeight,publicationDate])
   const multiple=pages.length>1
   function download(file) {
     const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
@@ -134,20 +142,22 @@ export default function Report({ initialMode = 'research', initialStory = null }
   function closeQuotePicker() {capturePreviewLayout();setQuotePickerOpen(false);requestAnimationFrame(()=>quoteButton.current?.focus({preventScroll:true}))}
   useEffect(()=>{if(quotePickerOpen)quotePanelTitle.current?.focus({preventScroll:true})},[quotePickerOpen])
   return <><Tabs ref={studio} data-mobile-view={mobileView} value={mode} onValueChange={changeMode} className={`poster-configurator gap-0 ${quotePickerOpen?'quote-library-open':''}`} aria-label="Poster studio">
-    <div className="config-settings"><div className="config-mode-switch"><TabsList className="w-full h-10 p-1 rounded-xl bg-neutral-100 gap-1">{modes.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id} aria-label={label} title={label} className="config-mode-segment gap-2 px-3 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"><Icon size={16}/>{mode===id&&<span>{label}</span>}</TabsTrigger>)}</TabsList></div>
+    <div className="config-settings">{<div className="config-mode-switch"><TabsList data-mode={mode} className="w-full h-10 p-1 rounded-xl bg-neutral-100 gap-1">{modes.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id} aria-label={label} title={label} className="config-mode-segment gap-2 px-3 rounded-full"><Icon size={16}/><span>{label}</span></TabsTrigger>)}</TabsList></div>}
     <TabsContent value={mode} className="config-settings-content mt-0">
       <ScrollArea className="min-h-0 h-full"><div className="space-y-6 p-6" ref={controls}>
         {isResearch&&<div className="space-y-3"><div className="experience-heading"><Label>Experience</Label>{quote&&<Button variant="ghost" className="mobile-quote-edit" onClick={openQuotePicker} aria-label="Edit selected quote" aria-expanded={quotePickerOpen} aria-controls="quote-side-panel"><PenLine size={16}/>Edit</Button>}</div>
           {quote?<Button ref={quoteButton} variant="outline" className="selected-quote-card h-auto w-full whitespace-normal p-4 text-left justify-start font-normal" aria-label="Edit selected quote" aria-expanded={quotePickerOpen} aria-controls="quote-side-panel" onClick={openQuotePicker}><span className="block w-full min-w-0"><span className="selected-quote-excerpt block text-sm leading-relaxed">{quote.quote}</span><span className="block mt-4 text-xs text-muted-foreground">When Asian Voices Echo · {quote.reference} · p. {quote.page}</span><span className="selected-quote-edit text-xs"><PenLine className="size-3.5"/>Edit</span></span></Button>:<Button ref={quoteButton} variant="outline" className="w-full justify-between" aria-expanded={quotePickerOpen} aria-controls="quote-side-panel" onClick={openQuotePicker}><span>Choose a quote</span><ChevronRight className="size-4"/></Button>}
 
         </div>}
-        {isStory&&<><div className="space-y-3"><Label className="poster-field-heading" htmlFor="poster-own-story">Your experience</Label><StoryComposer value={story} onChange={setStory} inputRef={storyInput}/></div>
-          <Accordion type="multiple" className="poster-story-accordion"><AccordionItem value="types"><AccordionTrigger className="poster-field-heading">Types of racism <span className="ml-auto text-xs text-muted-foreground">{storyTags.length?`${storyTags.length} selected`:'Optional'}</span></AccordionTrigger><AccordionContent className="poster-story-details"><div className="space-y-4">{posterCategories.map((value,index)=><Label key={value} htmlFor={`story-tag-${index}`} className="flex items-start gap-3 text-sm font-normal"><Checkbox id={`story-tag-${index}`} checked={storyTags.includes(value)} onCheckedChange={checked=>setStoryTags(current=>checked?[...current,value]:current.filter(tag=>tag!==value))}/>{value}</Label>)}</div></AccordionContent></AccordionItem>
-          <AccordionItem value="place"><AccordionTrigger className="poster-field-heading">Location and date <span className="ml-auto text-xs text-muted-foreground">Optional</span></AccordionTrigger><AccordionContent className="poster-story-details"><div className="poster-detail-fields"><div className="poster-detail-field"><Label htmlFor="poster-own-place">Location</Label><Input id="poster-own-place" maxLength={70} value={place} onChange={e=>setPlace(e.target.value)} placeholder="e.g. Amsterdam, Netherlands"/></div><div className="poster-detail-field"><Label htmlFor="poster-own-date">Date <span className="text-muted-foreground font-normal">(month and year)</span></Label><Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}><PopoverTrigger asChild><Button id="poster-own-date" type="button" variant="outline" className="date-picker-trigger w-full justify-between font-normal" aria-label={selectedDate?`Date: ${format(selectedDate,'MMMM yyyy')}`:'Choose month and year'}><span>{selectedDate?format(selectedDate,'MMMM yyyy'):'Choose month and year'}</span><CalendarBlank size={18} aria-hidden="true"/></Button></PopoverTrigger><PopoverContent align="start" className="date-picker-popover w-auto p-0"><Calendar mode="single" selected={selectedDate} onSelect={picked=>{if(picked){setDate(format(picked,'yyyy-MM'));setDatePickerOpen(false)}}} captionLayout="dropdown" startMonth={new Date(1950,0,1)} endMonth={new Date(new Date().getFullYear(),11,1)} initialFocus/></PopoverContent></Popover></div></div></AccordionContent></AccordionItem></Accordion>
+        {isStory&&<><div className="space-y-3"><Label className="poster-field-heading" htmlFor="poster-own-story">Your text</Label><Textarea id="poster-own-story" ref={storyInput} value={story} readOnly={publishedStory} onChange={event=>{if(!publishedStory)setStory(event.target.value)}} rows={5} placeholder="Write the message you want to share…"/></div>
+
         </>}
         <div className="space-y-3"><Label className="poster-field-heading">{isReady?'Choose a message':'Template'}</Label>{templateChoices(isReady?slogans.filter(([value])=>!value.startsWith('identity-')||value===(light?'identity-white':'identity-black')):isResearch?researchTemplates:templates)}</div>
+        {isStory&&['testimony','pattern'].includes(design)&&<Label className="flex items-center gap-2 font-normal"><Checkbox checked={showHeading} onCheckedChange={checked=>setShowHeading(checked===true)}/>Show “I have a story to tell”</Label>}
+        {['custom-statement','boundaries','jacky','silence','patience','loud','justice-age'].includes(design)&&<Label className="flex items-center gap-2 font-normal"><Checkbox checked={showFooter} onCheckedChange={checked=>setShowFooter(checked===true)}/>Show “Asian lives matter”</Label>}
+        {isStory&&<div className="space-y-3"><Label>Text weight</Label><RadioGroup value={String(textWeight)} onValueChange={value=>setTextWeight(Number(value))} className="flex flex-wrap gap-4" aria-label="Text weight">{[[400,'Regular'],[600,'Semibold'],[700,'Bold']].map(([weight,label])=><Label key={weight} className="flex items-center gap-2 font-normal"><RadioGroupItem value={String(weight)}/>{label}</Label>)}</RadioGroup></div>}
         {<div className="space-y-3"><Label>Background</Label><RadioGroup value={light?'white':'black'} onValueChange={value=>{setBackgrounds(current=>({...current,[mode]:value==='white'}));if(design.startsWith('identity-'))setDesigns(current=>({...current,[mode]:`identity-${value}`}))}} className="flex gap-6" aria-label="Background">{['white','black'].map(value=><Label htmlFor={`background-${value}`} key={value} className="flex gap-2 capitalize font-normal"><RadioGroupItem value={value} id={`background-${value}`}/>{value}</Label>)}</RadioGroup></div>}
-        <div className="space-y-3"><Label htmlFor={`poster-signature-${mode}`}>Signature <span className="text-muted-foreground font-normal">(optional)</span></Label><Input id={`poster-signature-${mode}`} maxLength={40} value={signature} onChange={e=>setSignatures(current=>({...current,[mode]:e.target.value}))} placeholder="Your name or initials"/></div>
+        {!publishedStory&&<div className="space-y-3"><Label htmlFor={`poster-signature-${mode}`}>Name or handle <span className="text-muted-foreground font-normal">(optional)</span></Label><Input id={`poster-signature-${mode}`} maxLength={40} value={signature} onChange={e=>setSignatures(current=>({...current,[mode]:e.target.value}))} placeholder="Your nickname or @handle"/></div>}
       </div></ScrollArea>
     </TabsContent></div>
       {quotePickerOpen&&<aside id="quote-side-panel" className="quote-side-panel" aria-labelledby="quote-side-title" onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeQuotePicker()}}}>
@@ -161,10 +171,10 @@ export default function Report({ initialMode = 'research', initialStory = null }
 
         <div className="quote-side-footer"><Button variant="ghost" onClick={closeQuotePicker}>Cancel</Button><Button disabled={!draftQuote} onClick={()=>{setQuote(draftQuote);closeQuotePicker()}}>Use this quote</Button></div>
       </aside>}
-      <div className={`config-result ${multiple?'config-multipage':''}`}><div className="config-preview-surface" aria-hidden="true"/><div className="config-preview"><img ref={posterImage} draggable={false} src={previewUrl} width="1080" height="1350" alt={`Poster preview. ${isReady?(design==='rights'?'Our fear is real. Our anger is justified. Our rights are not optional.':slogans.find(([id])=>id===design)?.[1] || 'I stand with you.'):pages[pageIndex] || (isResearch?'Choose a quote to begin.':'Your words belong here.')}${signature?` Shared by ${signature}.`:''}`}/></div>{multiple&&<div className="config-page-navigation" role="group" aria-label="Poster pages"><Button variant="ghost" size="icon" aria-label="Previous poster page" disabled={pageIndex===0} onClick={()=>setPage(pageIndex-1)}><ChevronLeft/></Button><span className="text-xs" aria-live="polite">Page {pageIndex+1} of {pages.length}</span><Button variant="ghost" size="icon" aria-label="Next poster page" disabled={pageIndex===pages.length-1} onClick={()=>setPage(pageIndex+1)}><ChevronRight/></Button></div>}<div className="config-actions" role="group" aria-label="Export poster"><Button variant="ghost" size="icon" className="size-11" aria-label={multiple?"Download all poster pages":"Download poster"} title={multiple?"Download all pages (ZIP)":"Download poster"} disabled={busy} onClick={()=>save()}><Download/></Button><Button variant="ghost" size="icon" className="size-11" aria-label={busy?'Preparing poster':multiple?'Share all poster pages':'Share poster'} title={multiple?'Share all pages':'Share poster'} disabled={busy} onClick={()=>save(true)}><Share2/></Button></div><p role="status" className="config-export-status text-xs text-muted-foreground empty:hidden">{status}</p></div>
+      <div className={`config-result ${multiple?'config-multipage':''}`}><div className="config-preview-surface" aria-hidden="true"/><div className="config-preview"><img ref={posterImage} draggable={false} src={previewUrl} width="1080" height="1350" alt={`Poster preview. ${isReady?(design==='rights'?'Our fear is real. Our anger is justified. Our rights are not optional.':slogans.find(([id])=>id===design)?.[1] || 'I stand with you.'):pages[pageIndex] || (isResearch?'Choose a quote to begin.':'Your words belong here.')}${signature?` Shared by ${signature}.`:''}`}/></div>{multiple&&<div className="config-page-navigation" role="group" aria-label="Poster pages"><Button variant="ghost" size="icon" aria-label="Previous poster page" disabled={pageIndex===0} onClick={()=>setPage(pageIndex-1)}><ChevronLeft/></Button><span className="text-xs" aria-live="polite">Page {pageIndex+1} of {pages.length}</span><Button variant="ghost" size="icon" aria-label="Next poster page" disabled={pageIndex===pages.length-1} onClick={()=>setPage(pageIndex+1)}><ChevronRight/></Button></div>}<div className="config-actions" role="group" aria-label="Export poster"><Button variant="ghost" size="icon" className="size-11" aria-label={multiple?"Download all poster pages":"Download poster"} title={multiple?"Download all pages (ZIP)":"Download poster"} disabled={busy} onClick={()=>save()}><Download className="size-5"/></Button><Button variant="ghost" size="icon" className="size-11" aria-label={busy?'Preparing poster':multiple?'Share all poster pages':'Share poster'} title={multiple?'Share all pages':'Share poster'} disabled={busy} onClick={()=>save(true)}><Share2 className="size-5"/></Button></div><p role="status" className="config-export-status text-xs text-muted-foreground empty:hidden">{status}</p></div>
     <div className="mobile-studio-actions">
       {mobileView==='edit'?<Button ref={mobilePreviewButton} className="mobile-preview-button" onClick={showMobilePreview} disabled={(isResearch&&!quote)||(isStory&&!story.trim())}><Eye size={20}/>Preview poster</Button>:<>
-        <Button ref={mobileBackButton} variant="ghost" onClick={editMobilePoster}><ChevronLeft size={20}/>Edit</Button>
+        <Button ref={mobileBackButton} variant="ghost" onClick={editMobilePoster}><ChevronLeft size={20}/>{publishedStory?'Design':'Edit'}</Button>
         <div className="mobile-export-actions"><div className="mobile-download-row"><Button variant="outline" aria-label={multiple?'Share all poster pages':'Share poster'} disabled={busy} onClick={()=>save(true)}><Share2 size={20}/><span className="sr-only">Share</span></Button>
         <Button disabled={busy} onClick={()=>save()}><Download size={20}/>{busy?'Preparing…':multiple?'Download all':'Download'}</Button></div></div>
       </>}

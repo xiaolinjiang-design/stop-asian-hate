@@ -53,7 +53,7 @@ export default function CommunityGallery() {
     </button>)}{loading && <div className="community-poster-skeleton" aria-hidden="true" />}</div>
     {loading && <p className="sr-only" role="status">Loading community posters…</p>}
     {error && <div className="community-gallery-feedback"><p role="alert">{error}</p><Button variant="outline" onClick={() => load(posters.length)} disabled={loading}>Try again</Button></div>}
-    {!loading && !error && !posters.length && <div className="community-gallery-empty"><p>Be the first to share. Share your experience to help build a living map of what Asian communities face, and make these experiences harder to ignore.</p><Button asChild variant="outline"><a href="#report" data-poster-mode="story">Share my story</a></Button></div>}
+    {!loading && !error && !posters.length && <div className="community-gallery-empty"><p>Be the first to share. Share your experience to help build a living map of what Asian communities face, and make these experiences harder to ignore.</p><Button asChild variant="outline"><a href="#map">Share my story</a></Button></div>}
     {hasMore && !error && <Button variant="outline" disabled={loading} onClick={() => load(posters.length)}>More posters</Button>}
     <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null) }}><DialogContent className="community-story-dialog">
       <DialogTitle>{selected?.signature ? `Shared by ${selected.signature}` : 'Shared anonymously'}</DialogTitle>

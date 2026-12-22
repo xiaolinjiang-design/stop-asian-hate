@@ -450,3 +450,10 @@ footer>.footer-bottom{grid-column:1/-1;display:block;margin-top:32px}
 .community-share-actions [data-variant=ghost]:is(:hover,:focus-visible){background:#f2f2f0;color:var(--coal)}
 
 .page-loading{padding:140px 7% 80px;color:var(--muted)}
+
+.poster-configurator textarea#poster-own-story{border-radius:8px!important;resize:none}
+
+.story-voice-activity .voice-activity{height:32px;margin:0 4px 0 0;gap:4px}
+.story-voice-activity .voice-activity i{width:3px;background:#c92b25;animation:story-voice-pulse .65s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes story-voice-pulse{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.story-voice-activity .voice-activity i{animation:none}}

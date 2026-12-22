@@ -46,9 +46,9 @@ body:has(.memorial-hero) .header nav,body:has(.memorial-hero) .header .menu-togg
 @media(max-width:700px){.header.header-scrolled nav.open{border-radius:24px;background:rgba(244,239,229,.96);color:var(--coal)}.header.header-scrolled.header-on-dark-page nav.open,.header.header-scrolled.header-over-hero nav.open{background:rgba(34,34,34,.96);color:var(--paper)}}
 
 /* Shared button shape, including links presented as actions. */
-button:not(.selected-quote-card):not(.quote-choice-button),[data-slot=button]:not(.selected-quote-card):not(.quote-choice-button),.button,.stack-action,.voices-expand,.hero-actions a:first-child{border-radius:999px!important}
-.header[class] .nav-report[data-slot=button]:is(:hover,:focus-visible){background:var(--coal);color:var(--paper);border-color:var(--coal);text-decoration:none}
-.header.header-over-hero[class] .nav-report[data-slot=button]:is(:hover,:focus-visible){background:var(--paper);color:var(--coal);border-color:var(--paper);text-decoration:none}
+.button,.stack-action,.voices-expand,.hero-actions a:first-child{border-radius:999px!important}
+.header[class] .nav-report[data-slot=button]:hover{background:var(--coal);color:var(--paper);border-color:var(--coal);text-decoration:none}
+.header.header-over-hero[class] .nav-report[data-slot=button]:hover{background:var(--paper);color:var(--coal);border-color:var(--paper);text-decoration:none}
 
 .header:not(.header-over-hero)::before{content:"";position:fixed;inset:0 0 auto;height:180px;background:rgba(244,239,229,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);pointer-events:none;z-index:-1;opacity:0;transition:opacity .2s ease}
 .header.header-scrolled:not(.header-over-hero)::before{opacity:1}
@@ -56,5 +56,9 @@ button:not(.selected-quote-card):not(.quote-choice-button),[data-slot=button]:no
 @media(max-width:700px){.header:not(.header-over-hero)::before{height:150px}}
 @media(prefers-reduced-motion:reduce){.header:not(.header-over-hero)::before{transition:none}}
 
-main:not([data-page="story"]) [data-slot=button][data-variant=outline]:not(.date-picker-trigger):not(.selected-quote-card):is(:hover,:focus-visible),
-[role=dialog] [data-slot=button][data-variant=outline]:not(.date-picker-trigger):not(.selected-quote-card):is(:hover,:focus-visible){background:var(--coal);color:var(--paper);border-color:var(--coal);text-decoration:none}
+main:not([data-page="story"]) [data-slot=button][data-variant=outline]:not(.date-picker-trigger):not(.selected-quote-card):not(.map-story-sharing *):hover,
+[role=dialog] [data-slot=button][data-variant=outline]:not(.date-picker-trigger):not(.selected-quote-card):not(.map-story-sharing *):hover{background:var(--coal);color:var(--paper);border-color:var(--coal);text-decoration:none}
+
+.header:not(.header-on-map) .nav-report[data-slot=button],.header:not(.header-on-map) .menu-toggle[data-slot=button]{height:40px;min-height:40px;padding:8px 16px}
+.header:not(.header-on-map) nav{padding:5px 8px 5px 20px;gap:24px}
+@media(max-width:700px){.header:not(.header-on-map) nav{padding:10px 18px 18px;gap:0}}

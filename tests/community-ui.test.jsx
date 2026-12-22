@@ -2,8 +2,6 @@ import React from 'react'
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setPosterCategory } from '../src/lib/poster'
-import { researchQuotes } from '../src/lib/researchQuotes'
 
 const api = vi.hoisted(() => ({ submit: vi.fn(), load: vi.fn(), cached: vi.fn(), open: vi.fn() }))
 vi.mock('@/lib/community', () => ({
@@ -23,9 +21,33 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('download invitation', () => {
+  it('opens the ready-made poster tool and never invites publication for ready-made messages', async () => {
+    const user=userEvent.setup()
+    render(<Report initialMode="research" solidarityOnly />)
+    expect(screen.getAllByRole('tab')).toHaveLength(2)
+    expect(screen.queryByLabelText('Your text')).toBeNull()
+    expect(screen.queryByRole('button',{name:'Choose a quote'})).toBeNull()
+    expect(screen.getByText('Choose a message')).toBeTruthy()
+    await user.click(screen.getByRole('button',{name:'Download poster'}))
+    await screen.findByText('Poster downloaded.')
+    expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull()
+    expect(api.submit).not.toHaveBeenCalled()
+  })
+  it('opens published map stories as a design preview without a second form or publication invitation', async () => {
+    const user=userEvent.setup()
+    const {container}=render(<Report initialStory={{id:'saved-map-story',story:'My published experience.',signature:'@handle',place:'Berlin',categories:['Verbal harassment','Being disregarded / Being looked down upon']}} />)
+    expect(container.querySelector('[data-mobile-view]').getAttribute('data-mobile-view')).toBe('preview')
+    expect(screen.getByLabelText('Your text').readOnly).toBe(true)
+    expect(screen.getAllByRole('tab')).toHaveLength(2)
+    expect(screen.getByRole('button',{name:'Design'})).toBeTruthy()
+    await user.click(screen.getByRole('button',{name:'Download poster'}))
+    await screen.findByText('Poster downloaded.')
+    expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull()
+    expect(api.submit).not.toHaveBeenCalled()
+  })
   it('asks only after downloading a personal story and sends nothing when declined', async () => {
     const user=userEvent.setup();render(<Report initialMode="story" />)
-    fireEvent.change(screen.getByLabelText('Your experience'), {target:{value:'My own story.'}})
+    fireEvent.change(screen.getByLabelText('Your text'), {target:{value:'My own story.'}})
     await user.click(screen.getByRole('button',{name:'Download poster'}))
     await screen.findByRole('heading',{name:'Poster downloaded'})
     expect(api.submit).not.toHaveBeenCalled()
@@ -36,7 +58,7 @@ describe('download invitation', () => {
   it('uploads the downloaded snapshot on explicit consent, retries failure, and avoids repeat invitations after success', async () => {
     api.submit.mockRejectedValueOnce(new Error('Connection interrupted.')).mockResolvedValueOnce({id:'published'})
     const user=userEvent.setup();render(<Report initialMode="story" />)
-    fireEvent.change(screen.getByLabelText('Your experience'), {target:{value:'The downloaded story.'}})
+    fireEvent.change(screen.getByLabelText('Your text'), {target:{value:'The downloaded story.'}})
     await user.click(screen.getByRole('button',{name:'Download poster'}))
     await screen.findByRole('heading',{name:'Poster downloaded'})
     await user.click(screen.getByRole('button',{name:'Share with the community'}))
@@ -51,17 +73,14 @@ describe('download invitation', () => {
     await user.click(screen.getByRole('button',{name:'Download poster'}))
     await waitFor(()=>expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull())
   })
-  it('offers signed research quotes but leaves unsigned quotes as downloads',async()=>{
-    const user=userEvent.setup();setPosterCategory('',researchQuotes[1]);render(<Report />)
-    await user.click(screen.getByRole('button',{name:'Download poster'}));await screen.findByText('Poster downloaded.')
-    expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull()
-    await user.type(screen.getByLabelText(/Signature/),'Lin')
+  it('supports switching from ready-made messages to custom text',async()=>{
+    const user=userEvent.setup();render(<Report initialMode="solidarity" />)
+    await user.click(screen.getByRole('tab',{name:'Custom text'}))
+    await user.type(screen.getByLabelText('Your text'),'A message of solidarity.')
+    await user.type(screen.getByLabelText(/Name or handle/),'Lin')
     await user.click(screen.getByRole('button',{name:'Download poster'}))
     await screen.findByRole('heading',{name:'Poster downloaded'})
-    const submit=screen.getByRole('button',{name:'Share with the community'});expect(submit.disabled).toBe(false)
-    expect(api.submit).not.toHaveBeenCalled();expect(screen.queryByRole('checkbox')).toBeNull();await user.click(submit)
-    await waitFor(()=>expect(api.submit).toHaveBeenCalledTimes(1))
-    expect(api.submit.mock.calls[0][0]).toMatchObject({kind:'quote',quoteReference:researchQuotes[1].reference,story:researchQuotes[1].quote,signature:'Lin'})
+    expect(api.submit).not.toHaveBeenCalled()
   })
   it('does not invite solidarity downloads or failed image exports', async () => {
     const user=userEvent.setup();const {unmount}=render(<Report initialMode="solidarity" />)
@@ -70,7 +89,7 @@ describe('download invitation', () => {
     expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull()
     unmount();globalThis.Image=class {async decode(){throw new Error('image failed')}}
     render(<Report initialMode="story" />)
-    fireEvent.change(screen.getByLabelText('Your experience'), {target:{value:'A story'}})
+    fireEvent.change(screen.getByLabelText('Your text'), {target:{value:'A story'}})
     await user.click(screen.getByRole('button',{name:'Download poster'}))
     await screen.findByText('Could not prepare the image. Please try again.')
     expect(screen.queryByRole('heading',{name:'Poster downloaded'})).toBeNull()
@@ -105,7 +124,7 @@ describe('Community gallery page',()=>{
   it('has an honest empty state, not sample submissions',async()=>{
     render(<CommunityGallery />)
     await screen.findByText('Be the first to share. Share your experience to help build a living map of what Asian communities face, and make these experiences harder to ignore.')
-    expect(screen.getByRole('link',{name:'Share my story'}).dataset.posterMode).toBe('story')
+    expect(screen.getByRole('link',{name:'Share my story'}).getAttribute('href')).toBe('#map')
   })
   it('opens every page of a story with a text alternative',async()=>{
     api.load.mockResolvedValue({posters:[{id:'one',kind:'story',signature:'Lin',story:'The full story.',images:['https://example.com/one.png','https://example.com/two.png']}],hasMore:false})
